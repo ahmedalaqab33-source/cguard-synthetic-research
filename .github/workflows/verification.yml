@@ -8,7 +8,11 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,3 +39,19 @@ jobs:
       - run: python -m pip check
       - run: cguard --help
       - run: python -B -m pytest -p no:cacheprovider tests
+      - name: Replay installed synthetic demo and reject a changed report
+        shell: python
+        run: |
+          import subprocess
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          with TemporaryDirectory() as folder:
+              for action in ("demo", "verify"):
+                  subprocess.run(["cguard", action, "demo"], cwd=folder, check=True)
+              with (Path(folder) / "demo" / "report.md").open("ab") as report:
+                  report.write(b"TEST ONLY")
+              result = subprocess.run(["cguard", "verify", "demo"], cwd=folder,
+                                      capture_output=True, text=True)
+              if result.returncode != 2 or "Output changed: report.md" not in result.stdout:
+                  raise SystemExit("Expected explicit rejection of the modified report")
