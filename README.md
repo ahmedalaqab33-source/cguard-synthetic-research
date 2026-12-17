@@ -69,3 +69,26 @@ MIT license and existing attribution are retained. docs/provenance.md lists arch
 references, including the existing CSV workflow; it states that no AGPL PMxAgent source was
 copied. No upstream code or dependencies are vendored here. Use CITATION.cff with the exact
 commit; no DOI or peer-reviewed result is claimed. Maintenance/contact: GitHub Issues.
+
+## Diagnose a replay mismatch
+
+Keep the original run directory intact. Compare the recorded input and plan bindings before inspecting the output tables. If the inputs match, check the independent CSV/Decimal verification against the generated summary. A mismatch calls for a fresh run in a separate directory with the original inputs. Regenerating checksums in the disputed directory destroys the comparison.
+
+### Verify the downloaded files
+
+In a fresh checkout, run this optional Python 3.9+ check from the repository root using the standard library. It compares listed files byte for byte, including line endings. It cannot authenticate the manifest itself or detect extra files. Compare the commit with the intended revision independently.
+
+~~~python
+from pathlib import Path
+import hashlib, json
+
+files = json.loads(Path("RELEASE_MANIFEST.json").read_text(encoding="utf-8"))["files"]
+for item in files:
+    path = Path(item["path"])
+    if path.is_absolute() or ".." in path.parts or not path.is_file():
+        raise SystemExit(f"Check path: {path}")
+    data = path.read_bytes()
+    if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+        raise SystemExit(f"Content differs: {path}")
+print(f"Matched {len(files)} listed files")
+~~~
