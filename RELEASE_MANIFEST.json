@@ -223,6 +223,12 @@
       "bytes": 11312,
       "sha256": "7e69a915a3f8c8aab5f8f54da9905de8e1534664e1fcd3d17e8461bf5278b7e3",
       "git_blob": "1a20dc7608ed85e51208c136ab17a74f9f513790"
+    },
+    {
+      "path": ".github/workflows/verification.yml",
+      "bytes": 1455,
+      "sha256": "3ffee67db3260368dbba62a02150a0203d33097b02db632c984f2aff959041f7",
+      "git_blob": "4912835120574d3eb11fb719ff3ca93f4fba7db1"
     }
   ]
 }
